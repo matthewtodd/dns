@@ -41,3 +41,19 @@ resource "aws_route53_record" "txt" {
     "v=spf1 redirect=icloud.com"
   ]
 }
+
+resource "aws_route53_record" "dmarc" {
+  zone_id = data.aws_route53_zone.zone.zone_id
+  name    = "_dmarc.${var.dns_zone}"
+  type    = "TXT"
+  ttl     = 3600
+  records = ["v=DMARC1; p=reject"]
+}
+
+resource "aws_route53_record" "dkim" {
+  zone_id = data.aws_route53_zone.zone.zone_id
+  name    = "sig1._domainkey.${var.dns_zone}"
+  type    = "CNAME"
+  ttl     = 3600
+  records = ["sig1.dkim.${var.dns_zone}.at.icloudmailadmin.com."]
+}
