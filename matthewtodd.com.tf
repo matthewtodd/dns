@@ -41,11 +41,6 @@ resource "aws_acm_certificate_validation" "com_matthewtodd_cert" {
 #-----------------------------------------------------------------------
 # Cloudfront
 #-----------------------------------------------------------------------
-moved {
-  from = aws_cloudfront_function.com_matthewtodd_redirect2
-  to = aws_cloudfront_function.com_matthewtodd_redirect
-}
-
 resource "aws_cloudfront_function" "com_matthewtodd_redirect" {
   name = "redirect-matthewtodd-com-to-matthewtodd-org"
   runtime = "cloudfront-js-2.0"
