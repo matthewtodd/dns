@@ -129,27 +129,6 @@ module "com_matthewtodd_icloud" {
   apple_domain = "OV6hdxtj1YUKXaWo"
 }
 
-moved {
-  from = aws_route53_record.com_matthewtodd_mx
-  to = module.com_matthewtodd_icloud.aws_route53_record.mx
-}
-
-
-moved {
-  from = aws_route53_record.com_matthewtodd_spf
-  to = module.com_matthewtodd_icloud.aws_route53_record.spf
-}
-
-moved {
-  from = aws_route53_record.com_matthewtodd_txt
-  to = module.com_matthewtodd_icloud.aws_route53_record.txt
-}
-
-moved {
-  from = aws_route53_record.com_matthewtodd__dmarc
-  to = module.com_matthewtodd_icloud.aws_route53_record.dmarc
-}
-
 resource "aws_route53_record" "com_matthewtodd_www" {
   zone_id = aws_route53_zone.com_matthewtodd.zone_id
   name    = "www.matthewtodd.com"
@@ -160,9 +139,4 @@ resource "aws_route53_record" "com_matthewtodd_www" {
     zone_id = aws_cloudfront_distribution.com_matthewtodd_redirect_distribution.hosted_zone_id
     evaluate_target_health = false
   }
-}
-
-moved {
-  from = aws_route53_record.com_matthewtodd__domainkey
-  to = module.com_matthewtodd_icloud.aws_route53_record.dkim
 }
