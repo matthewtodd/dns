@@ -10,7 +10,6 @@ module "com_matthewtodd_http" {
   source        = "./modules/http-redirect"
   dns_zone      = "matthewtodd.com"
   target_domain = "matthewtodd.org"
-  function_name = "redirect-matthewtodd-com-to-matthewtodd-org"
 }
 
 module "com_matthewtodd_icloud" {

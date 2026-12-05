@@ -42,7 +42,7 @@ resource "aws_acm_certificate_validation" "certificate_validation" {
 }
 
 resource "aws_cloudfront_function" "function" {
-  name = var.function_name
+  name = "redirect-${replace(var.dns_zone, ".", "-")}-to-${replace(var.target_domain, ".", "-")}"
   runtime = "cloudfront-js-2.0"
   publish = true
 

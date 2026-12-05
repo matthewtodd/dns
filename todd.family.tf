@@ -10,7 +10,6 @@ module "family_todd_http" {
   source        = "./modules/http-redirect"
   dns_zone      = "todd.family"
   target_domain = "matthewtodd.org"
-  function_name = "redirect-todd-family-to-matthewtodd-org"
 }
 
 module "family_todd_icloud" {
