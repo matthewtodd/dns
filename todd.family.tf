@@ -6,137 +6,50 @@ output "family_todd_name_servers" {
   value = aws_route53_zone.family_todd.name_servers
 }
 
-#-----------------------------------------------------------------------
-# Cert
-#-----------------------------------------------------------------------
-resource "aws_acm_certificate" "family_todd_redirect_cert" {
-  domain_name = "todd.family"
-  validation_method = "DNS"
-  subject_alternative_names = ["www.todd.family"]
+module "family_todd_http" {
+  source        = "./modules/http-redirect"
+  dns_zone      = "todd.family"
+  target_domain = "matthewtodd.org"
+  function_name = "redirect-todd-family-to-matthewtodd-org"
 }
 
-resource "aws_route53_record" "family_todd_cert_validation" {
-  for_each = {
-    for dvo in aws_acm_certificate.family_todd_redirect_cert.domain_validation_options : dvo.domain_name => {
-      name   = dvo.resource_record_name
-      record = dvo.resource_record_value
-      type   = dvo.resource_record_type
-    }
-  }
-
-  zone_id = aws_route53_zone.family_todd.zone_id
-  name    = each.value.name
-  type    = each.value.type
-  ttl     = 60
-  records = [each.value.record]
-
-  allow_overwrite = true
+moved {
+  from = aws_acm_certificate.family_todd_redirect_cert
+  to = module.family_todd_http.aws_acm_certificate.certificate
 }
 
-resource "aws_acm_certificate_validation" "family_todd_cert" {
-  certificate_arn         = aws_acm_certificate.family_todd_redirect_cert.arn
-  validation_record_fqdns = [for record in aws_route53_record.family_todd_cert_validation : record.fqdn]
+moved {
+  from = aws_route53_record.family_todd_cert_validation
+  to = module.family_todd_http.aws_route53_record.certificate_domain_validation
 }
 
-#-----------------------------------------------------------------------
-# Cloudfront
-#-----------------------------------------------------------------------
-resource "aws_cloudfront_function" "family_todd_redirect" {
-  name = "redirect-todd-family-to-matthewtodd-org"
-  runtime = "cloudfront-js-2.0"
-  publish = true
-
-  code = <<EOF
-function handler(event) {
-  return {
-    statusCode: 307,
-    statusDescription: 'Temporary Redirect',
-    headers: {
-      'location': { 'value': 'https://matthewtodd.org' + event.request.uri }
-    }
-  };
-}
-EOF
+moved {
+  from = aws_acm_certificate_validation.family_todd_cert
+  to = module.family_todd_http.aws_acm_certificate_validation.certificate_validation
 }
 
-resource "aws_cloudfront_distribution" "family_todd_redirect_distribution" {
-  origin {
-    domain_name = "example.com"
-    origin_id   = "DummyOrigin"
-    custom_origin_config {
-      http_port              = 80
-      https_port             = 443
-      origin_protocol_policy = "match-viewer"
-      origin_ssl_protocols   = ["TLSv1.2"]
-    }
-  }
-
-  enabled         = true
-  is_ipv6_enabled = true
-
-  aliases = ["todd.family", "www.todd.family"]
-
-  default_cache_behavior {
-    allowed_methods        = ["GET", "HEAD"]
-    cached_methods         = ["GET", "HEAD"]
-    target_origin_id       = "DummyOrigin"
-    viewer_protocol_policy = "redirect-to-https"
-
-    function_association {
-      event_type   = "viewer-request"
-      function_arn = aws_cloudfront_function.family_todd_redirect.arn
-    }
-
-    forwarded_values {
-      query_string = false
-      cookies {
-        forward = "none"
-      }
-    }
-  }
-
-  restrictions {
-    geo_restriction {
-      restriction_type = "none"
-    }
-  }
-
-  viewer_certificate {
-    acm_certificate_arn      = aws_acm_certificate_validation.family_todd_cert.certificate_arn
-    ssl_support_method       = "sni-only"
-    minimum_protocol_version = "TLSv1.2_2021"
-  }
+moved {
+  from = aws_cloudfront_function.family_todd_redirect
+  to = module.family_todd_http.aws_cloudfront_function.function
 }
 
-#-----------------------------------------------------------------------
-# DNS
-#-----------------------------------------------------------------------
-resource "aws_route53_record" "family_todd_a" {
-  zone_id = aws_route53_zone.family_todd.zone_id
-  name    = "todd.family"
-  type    = "A"
+moved {
+  from = aws_cloudfront_distribution.family_todd_redirect_distribution
+  to = module.family_todd_http.aws_cloudfront_distribution.distribution
+}
 
-  alias {
-    name    = aws_cloudfront_distribution.family_todd_redirect_distribution.domain_name
-    zone_id = aws_cloudfront_distribution.family_todd_redirect_distribution.hosted_zone_id
-    evaluate_target_health = false
-  }
+moved {
+  from = aws_route53_record.family_todd_a
+  to = module.family_todd_http.aws_route53_record.root
+}
+
+moved {
+  from = aws_route53_record.family_todd_www
+  to = module.family_todd_http.aws_route53_record.www
 }
 
 module "family_todd_icloud" {
   source       = "./modules/icloud-custom-email-domain"
   dns_zone     = "todd.family"
   apple_domain = "nQiZ7uxKAyz9V2IP"
-}
-
-resource "aws_route53_record" "family_todd_www" {
-  zone_id = aws_route53_zone.family_todd.zone_id
-  name    = "www.todd.family"
-  type    = "A"
-
-  alias {
-    name    = aws_cloudfront_distribution.family_todd_redirect_distribution.domain_name
-    zone_id = aws_cloudfront_distribution.family_todd_redirect_distribution.hosted_zone_id
-    evaluate_target_health = false
-  }
 }
