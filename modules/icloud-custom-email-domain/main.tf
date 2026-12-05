@@ -11,3 +11,14 @@ data "aws_route53_zone" "zone" {
   name     = var.dns_zone
   provider = aws
 }
+
+resource "aws_route53_record" "mx" {
+  zone_id = data.aws_route53_zone.zone.zone_id
+  name    = var.dns_zone
+  type    = "MX"
+  ttl     = 3600
+  records = [
+    "10 mx01.mail.icloud.com.",
+    "10 mx02.mail.icloud.com."
+  ]
+}

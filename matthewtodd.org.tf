@@ -38,15 +38,9 @@ module "org_matthewtodd_icloud" {
   dns_zone = "matthewtodd.org"
 }
 
-resource "aws_route53_record" "org_matthewtodd_mx" {
-  zone_id = aws_route53_zone.org_matthewtodd.zone_id
-  name    = "matthewtodd.org"
-  type    = "MX"
-  ttl     = 3600
-  records = [
-    "10 mx01.mail.icloud.com.",
-    "10 mx02.mail.icloud.com."
-  ]
+moved {
+  from = aws_route53_record.org_matthewtodd_mx
+  to = module.org_matthewtodd_icloud.aws_route53_record.mx
 }
 
 resource "aws_route53_record" "org_matthewtodd_spf" {
