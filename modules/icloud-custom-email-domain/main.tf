@@ -22,3 +22,11 @@ resource "aws_route53_record" "mx" {
     "10 mx02.mail.icloud.com."
   ]
 }
+
+resource "aws_route53_record" "spf" {
+  zone_id = data.aws_route53_zone.zone.zone_id
+  name    = var.dns_zone
+  type    = "SPF"
+  ttl     = 3600
+  records = ["v=spf1 redirect=icloud.com"]
+}

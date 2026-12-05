@@ -43,12 +43,9 @@ moved {
   to = module.org_matthewtodd_icloud.aws_route53_record.mx
 }
 
-resource "aws_route53_record" "org_matthewtodd_spf" {
-  zone_id = aws_route53_zone.org_matthewtodd.zone_id
-  name    = "matthewtodd.org"
-  type    = "SPF"
-  ttl     = 3600
-  records = ["v=spf1 redirect=icloud.com"]
+moved {
+  from = aws_route53_record.org_matthewtodd_spf
+  to = module.org_matthewtodd_icloud.aws_route53_record.spf
 }
 
 resource "aws_route53_record" "org_matthewtodd_txt" {
