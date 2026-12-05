@@ -30,3 +30,14 @@ resource "aws_route53_record" "spf" {
   ttl     = 3600
   records = ["v=spf1 redirect=icloud.com"]
 }
+
+resource "aws_route53_record" "txt" {
+  zone_id = data.aws_route53_zone.zone.zone_id
+  name    = var.dns_zone
+  type    = "TXT"
+  ttl     = 3600
+  records = [
+    "apple-domain=${var.apple_domain}",
+    "v=spf1 redirect=icloud.com"
+  ]
+}

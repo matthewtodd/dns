@@ -36,6 +36,7 @@ module "org_matthewtodd_icloud" {
   source = "./modules/icloud-custom-email-domain"
 
   dns_zone = "matthewtodd.org"
+  apple_domain = "1wvGvooGgBJbLE6A"
 }
 
 moved {
@@ -48,15 +49,9 @@ moved {
   to = module.org_matthewtodd_icloud.aws_route53_record.spf
 }
 
-resource "aws_route53_record" "org_matthewtodd_txt" {
-  zone_id = aws_route53_zone.org_matthewtodd.zone_id
-  name    = "matthewtodd.org"
-  type    = "TXT"
-  ttl     = 3600
-  records = [
-    "apple-domain=1wvGvooGgBJbLE6A",
-    "v=spf1 redirect=icloud.com"
-  ]
+moved {
+  from = aws_route53_record.org_matthewtodd_txt
+  to = module.org_matthewtodd_icloud.aws_route53_record.txt
 }
 
 resource "aws_route53_record" "org_matthewtodd__atproto" {
