@@ -41,24 +41,6 @@ resource "aws_acm_certificate_validation" "com_matthewtodd_cert" {
 #-----------------------------------------------------------------------
 # Cloudfront
 #-----------------------------------------------------------------------
-resource "aws_cloudfront_function" "com_matthewtodd_redirect" {
-  name = "redirect-to-matthewtodd-org"
-  runtime = "cloudfront-js-2.0"
-  publish = true
-
-  code = <<EOF
-function handler(event) {
-  return {
-    statusCode: 307,
-    statusDescription: 'Temporary Redirect',
-    headers: {
-      'location': { 'value': 'https://matthewtodd.org' + event.request.uri }
-    }
-  };
-}
-EOF
-}
-
 resource "aws_cloudfront_function" "com_matthewtodd_redirect2" {
   name = "redirect-matthewtodd-com-to-matthewtodd-org"
   runtime = "cloudfront-js-2.0"
