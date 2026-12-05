@@ -6,41 +6,6 @@ output "com_matthewtodd_name_servers" {
   value = aws_route53_zone.com_matthewtodd.name_servers
 }
 
-moved {
-  to = aws_acm_certificate.com_matthewtodd_redirect_cert
-  from = module.com_matthewtodd_http.aws_acm_certificate.certificate
-}
-
-moved {
-  to = aws_route53_record.com_matthewtodd_cert_validation
-  from = module.com_matthewtodd_http.aws_route53_record.certificate_domain_validation
-}
-
-moved {
-  to = aws_acm_certificate_validation.com_matthewtodd_cert
-  from = module.com_matthewtodd_http.aws_acm_certificate_validation.certificate_validation
-}
-
-moved {
-  to = aws_cloudfront_function.com_matthewtodd_redirect
-  from = module.com_matthewtodd_http.aws_cloudfront_function.function
-}
-
-moved {
-  to = aws_cloudfront_distribution.com_matthewtodd_redirect_distribution
-  from = module.com_matthewtodd_http.aws_cloudfront_distribution.distribution
-}
-
-moved {
-  to = aws_route53_record.com_matthewtodd_a
-  from = module.com_matthewtodd_http.aws_route53_record.root
-}
-
-moved {
-  to = aws_route53_record.com_matthewtodd_www
-  from = module.com_matthewtodd_http.aws_route53_record.www
-}
-
 #-----------------------------------------------------------------------
 # Cert
 #-----------------------------------------------------------------------
@@ -94,6 +59,24 @@ function handler(event) {
 EOF
 }
 
+resource "aws_cloudfront_function" "com_matthewtodd_redirect2" {
+  name = "redirect-matthewtodd-com-to-matthewtodd-org"
+  runtime = "cloudfront-js-2.0"
+  publish = true
+
+  code = <<EOF
+function handler(event) {
+  return {
+    statusCode: 307,
+    statusDescription: 'Temporary Redirect',
+    headers: {
+      'location': { 'value': 'https://matthewtodd.org' + event.request.uri }
+    }
+  };
+}
+EOF
+}
+
 resource "aws_cloudfront_distribution" "com_matthewtodd_redirect_distribution" {
   origin {
     domain_name = "example.com"
@@ -119,7 +102,7 @@ resource "aws_cloudfront_distribution" "com_matthewtodd_redirect_distribution" {
 
     function_association {
       event_type   = "viewer-request"
-      function_arn = aws_cloudfront_function.com_matthewtodd_redirect.arn
+      function_arn = aws_cloudfront_function.com_matthewtodd_redirect2.arn
     }
 
     forwarded_values {
