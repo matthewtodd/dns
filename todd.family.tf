@@ -129,26 +129,6 @@ module "family_todd_icloud" {
   apple_domain = "nQiZ7uxKAyz9V2IP"
 }
 
-moved {
-  from = aws_route53_record.family_todd_mx
-  to = module.family_todd_icloud.aws_route53_record.mx
-}
-
-moved {
-  from = aws_route53_record.family_todd_spf
-  to = module.family_todd_icloud.aws_route53_record.spf
-}
-
-moved {
-  from = aws_route53_record.family_todd_txt
-  to = module.family_todd_icloud.aws_route53_record.txt
-}
-
-moved {
-  from = aws_route53_record.family_todd__dmarc
-  to = module.family_todd_icloud.aws_route53_record.dmarc
-}
-
 resource "aws_route53_record" "family_todd_www" {
   zone_id = aws_route53_zone.family_todd.zone_id
   name    = "www.todd.family"
@@ -159,9 +139,4 @@ resource "aws_route53_record" "family_todd_www" {
     zone_id = aws_cloudfront_distribution.family_todd_redirect_distribution.hosted_zone_id
     evaluate_target_health = false
   }
-}
-
-moved {
-  from = aws_route53_record.family_todd__domainkey
-  to = module.family_todd_icloud.aws_route53_record.dkim
 }
