@@ -39,32 +39,12 @@ module "org_matthewtodd_icloud" {
   apple_domain = "1wvGvooGgBJbLE6A"
 }
 
-moved {
-  from = aws_route53_record.org_matthewtodd_mx
-  to = module.org_matthewtodd_icloud.aws_route53_record.mx
-}
-
-moved {
-  from = aws_route53_record.org_matthewtodd_spf
-  to = module.org_matthewtodd_icloud.aws_route53_record.spf
-}
-
-moved {
-  from = aws_route53_record.org_matthewtodd_txt
-  to = module.org_matthewtodd_icloud.aws_route53_record.txt
-}
-
 resource "aws_route53_record" "org_matthewtodd__atproto" {
   zone_id = aws_route53_zone.org_matthewtodd.zone_id
   name    = "_atproto.matthewtodd.org"
   type    = "TXT"
   ttl     = 3600
   records = ["did=did:plc:q5r24vxbohsa7fopgxylynu4"]
-}
-
-moved {
-  from = aws_route53_record.org_matthewtodd__dmarc
-  to = module.org_matthewtodd_icloud.aws_route53_record.dmarc
 }
 
 resource "aws_route53_record" "org_matthewtodd__github_pages_challenge" {
@@ -89,9 +69,4 @@ resource "aws_route53_record" "org_matthewtodd__www" {
   type    = "CNAME"
   ttl     = 3600
   records = ["matthewtodd.github.io."]
-}
-
-moved {
-  from = aws_route53_record.org_matthewtodd__domainkey
-  to = module.org_matthewtodd_icloud.aws_route53_record.dkim
 }
