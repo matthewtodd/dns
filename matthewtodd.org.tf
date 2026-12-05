@@ -32,6 +32,12 @@ resource "aws_route53_record" "org_matthewtodd_aaaa" {
   ]
 }
 
+module "org_matthewtodd_icloud" {
+  source = "./modules/icloud-custom-email-domain"
+
+  dns_zone = "matthewtodd.org"
+}
+
 resource "aws_route53_record" "org_matthewtodd_mx" {
   zone_id = aws_route53_zone.org_matthewtodd.zone_id
   name    = "matthewtodd.org"
