@@ -41,7 +41,12 @@ resource "aws_acm_certificate_validation" "com_matthewtodd_cert" {
 #-----------------------------------------------------------------------
 # Cloudfront
 #-----------------------------------------------------------------------
-resource "aws_cloudfront_function" "com_matthewtodd_redirect2" {
+moved {
+  from = aws_cloudfront_function.com_matthewtodd_redirect2
+  to = aws_cloudfront_function.com_matthewtodd_redirect
+}
+
+resource "aws_cloudfront_function" "com_matthewtodd_redirect" {
   name = "redirect-matthewtodd-com-to-matthewtodd-org"
   runtime = "cloudfront-js-2.0"
   publish = true
@@ -84,7 +89,7 @@ resource "aws_cloudfront_distribution" "com_matthewtodd_redirect_distribution" {
 
     function_association {
       event_type   = "viewer-request"
-      function_arn = aws_cloudfront_function.com_matthewtodd_redirect2.arn
+      function_arn = aws_cloudfront_function.com_matthewtodd_redirect.arn
     }
 
     forwarded_values {
