@@ -123,42 +123,30 @@ resource "aws_route53_record" "family_todd_a" {
   }
 }
 
-resource "aws_route53_record" "family_todd_mx" {
-  zone_id = aws_route53_zone.family_todd.zone_id
-  name    = "todd.family"
-  type    = "MX"
-  ttl     = 3600
-  records = [
-    "10 mx01.mail.icloud.com.",
-    "10 mx02.mail.icloud.com."
-  ]
+module "family_todd_icloud" {
+  source       = "./modules/icloud-custom-email-domain"
+  dns_zone     = "todd.family"
+  apple_domain = "nQiZ7uxKAyz9V2IP"
 }
 
-resource "aws_route53_record" "family_todd_spf" {
-  zone_id = aws_route53_zone.family_todd.zone_id
-  name    = "todd.family"
-  type    = "SPF"
-  ttl     = 3600
-  records = ["v=spf1 redirect=icloud.com"]
+moved {
+  from = aws_route53_record.family_todd_mx
+  to = module.family_todd_icloud.aws_route53_record.mx
 }
 
-resource "aws_route53_record" "family_todd_txt" {
-  zone_id = aws_route53_zone.family_todd.zone_id
-  name    = "todd.family"
-  type    = "TXT"
-  ttl     = 3600
-  records = [
-    "apple-domain=nQiZ7uxKAyz9V2IP",
-    "v=spf1 redirect=icloud.com"
-  ]
+moved {
+  from = aws_route53_record.family_todd_spf
+  to = module.family_todd_icloud.aws_route53_record.spf
 }
 
-resource "aws_route53_record" "family_todd__dmarc" {
-  zone_id = aws_route53_zone.family_todd.zone_id
-  name    = "_dmarc.todd.family"
-  type    = "TXT"
-  ttl     = 3600
-  records = ["v=DMARC1; p=reject"]
+moved {
+  from = aws_route53_record.family_todd_txt
+  to = module.family_todd_icloud.aws_route53_record.txt
+}
+
+moved {
+  from = aws_route53_record.family_todd__dmarc
+  to = module.family_todd_icloud.aws_route53_record.dmarc
 }
 
 resource "aws_route53_record" "family_todd_www" {
@@ -173,10 +161,7 @@ resource "aws_route53_record" "family_todd_www" {
   }
 }
 
-resource "aws_route53_record" "family_todd__domainkey" {
-  zone_id = aws_route53_zone.family_todd.zone_id
-  name    = "sig1._domainkey.todd.family"
-  type    = "CNAME"
-  ttl     = 3600
-  records = ["sig1.dkim.todd.family.at.icloudmailadmin.com."]
+moved {
+  from = aws_route53_record.family_todd__domainkey
+  to = module.family_todd_icloud.aws_route53_record.dkim
 }
