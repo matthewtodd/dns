@@ -1,5 +1,5 @@
 resource "aws_route53_zone" "family_todd" {
- name = "todd.family"
+  name = "todd.family"
 }
 
 output "family_todd_name_servers" {
